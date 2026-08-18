@@ -19,6 +19,8 @@ The controller hardware is currently connected to the development Mac. That USB 
 
 ## Parts selected so far
 
+See `PARTS.md` for the tracked bill of materials, ownership status, and selection requirements.
+
 ### Controller
 
 - ESP32-2432S028R Cheap Yellow Display (CYD)
@@ -35,7 +37,7 @@ The ADS1115 inputs are not 8.4 V tolerant. The midpoint and full-pack balance ta
 
 ### MOSFET switch module
 
-A generic dual high-power MOSFET trigger switch module should work if its listing confirms all of the following:
+A dual high-power MOSFET trigger switch module has been purchased ([Amazon ASIN B0FMJH3DML](https://www.amazon.com/dp/B0FMJH3DML)). Its listing confirms:
 
 - Load/supply voltage range includes a fully charged 2S battery (8.4 V)
 - The trigger input explicitly accepts a 3.3 V signal or says it is Raspberry Pi compatible
@@ -52,7 +54,7 @@ Avoid generic IRF520 modules because they generally do not turn on properly from
 
 ### Load resistors
 
-- Two aluminum-housed wirewound resistors
+- Two purchased aluminum-housed wirewound resistors ([Amazon ASIN B098QMCLKW](https://www.amazon.com/dp/B098QMCLKW))
 - Each resistor: **10 ohms, 25 watts, 5% tolerance**
 - Screw-mount style
 
@@ -128,4 +130,4 @@ This circuit is for discharging and testing only. Charging should always be perf
 
 ## Next step
 
-After the MOSFET module and resistors are on hand, record their exact labels and terminal markings (or take clear photos). Then create a detailed point-to-point wiring diagram and choose the current sensor, fuse, connectors, and voltage-divider values before attaching a battery.
+Record the MOSFET module's exact labels and terminal markings with clear photos. Then identify the intended pack connectors, set the version-1 current target, and create a detailed point-to-point wiring diagram. Choose the current sensor, fuse, wiring, thermal sensor, mounting hardware, and voltage-divider values as a coordinated design before attaching a battery.

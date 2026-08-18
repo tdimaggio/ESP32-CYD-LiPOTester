@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-This repository contains firmware and engineering notes for a version-1, 2S-only LiPo tester built around an ESP32-2432S028R CYD. The authoritative engineering direction is `2s-lipo-tester-notes.md`. The safe ADS1115 and TFT diagnostic sketch lives in `firmware/ads1115_bringup/`. Its `build_opt.h` is required: it configures TFT_eSPI for this panel's `ILI9341_2_DRIVER`, inversion, HSPI bus, and CYD pin map. Keep future tests beside their firmware or under `tests/`.
+This repository contains firmware and engineering notes for a version-1, 2S-only LiPo tester built around an ESP32-2432S028R CYD. The authoritative engineering direction is `2s-lipo-tester-notes.md`; ownership and sourcing status belong in `PARTS.md`. The safe ADS1115 and TFT diagnostic sketch lives in `firmware/ads1115_bringup/`. Its `build_opt.h` is required: it configures TFT_eSPI for this panel's `ILI9341_2_DRIVER`, inversion, HSPI bus, and CYD pin map. Keep future tests beside their firmware or under `tests/`.
 
 ## Build, Test, and Development Commands
 

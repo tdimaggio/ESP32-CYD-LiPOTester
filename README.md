@@ -87,4 +87,4 @@ Version 1 is deliberately limited to 2S packs. The present firmware is only an A
 
 Do not connect a LiPo directly to the ADS1115 or ESP32. Both the midpoint and full-pack balance taps require correctly designed voltage dividers. Battery discharge current must never pass through a solderless breadboard. Any future discharge system must retain a physical fuse, thermal protection, per-cell cutoff, default-load-off behavior, and supervised testing on a nonflammable surface.
 
-See [`2s-lipo-tester-notes.md`](2s-lipo-tester-notes.md) for the current engineering direction and [`AGENTS.md`](AGENTS.md) for contribution guidance.
+See [`PARTS.md`](PARTS.md) for the working bill of materials, [`2s-lipo-tester-notes.md`](2s-lipo-tester-notes.md) for the current engineering direction, and [`AGENTS.md`](AGENTS.md) for contribution guidance.
