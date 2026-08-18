@@ -1,29 +1,50 @@
 # Repository Guidelines
 
-## Project Structure & Module Organization
+## Project Structure & Scope
 
-This repository contains firmware and engineering notes for a version-1, 2S-only LiPo tester built around an ESP32-2432S028R CYD. The authoritative engineering direction is `2s-lipo-tester-notes.md`; ownership and sourcing status belong in `PARTS.md`. The safe ADS1115 and TFT diagnostic sketch lives in `firmware/ads1115_bringup/`. Its `build_opt.h` is required: it configures TFT_eSPI for this panel's `ILI9341_2_DRIVER`, inversion, HSPI bus, and CYD pin map. Keep future tests beside their firmware or under `tests/`.
+This repository implements a version-1, 2S-only LiPo tester around an ESP32-2432S028R Cheap Yellow Display. Read `README.md` for setup, `2s-lipo-tester-notes.md` for engineering direction, and `PARTS.md` for inventory and purchasing status. Firmware lives in `firmware/ads1115_bringup/`.
 
-## Build, Test, and Development Commands
+The current milestone is deliberately limited to a working CYD diagnostic screen and ADS1115 reads. The ADS1115 uses 3.3 V, SDA GPIO27, SCL GPIO22, and address `0x48`. No battery, divider, MOSFET, or discharge load is connected or implemented.
 
-Use Arduino CLI 1.5.1 with ESP32 core 3.3.11, Rob Tillaart ADS1X15 0.6.2, and TFT_eSPI 2.5.43. This is not a PlatformIO project.
+## Fresh Windows/Zed Handoff
 
-```sh
-arduino-cli compile --fqbn esp32:esp32:esp32 firmware/ads1115_bringup
-arduino-cli upload --port /dev/cu.usbserial-130 --fqbn esp32:esp32:esp32 --board-options UploadSpeed=115200 firmware/ads1115_bringup
-arduino-cli monitor --port /dev/cu.usbserial-130 --config baudrate=115200
+Open Zed's terminal at the repository root. Start every new session with:
+
+```powershell
+git status --short
+arduino-cli version
+arduino-cli core list
+arduino-cli lib list
+arduino-cli board list
 ```
 
-Compile before uploading. This CYD requires a 115200-baud upload because its connection dropped at 921600. Monitor serial output to verify `TFT size: 320 x 240`, I2C discovery at `0x48`, and ADS readings. Port names can change after reconnecting USB. Do not replace the `ILI9341_2` configuration with the generic ILI9341 driver; it caused mirrored and stale display regions on this hardware.
+Expected tooling is Arduino CLI 1.5.1, ESP32 core 3.3.11, ADS1X15 0.6.2, and TFT_eSPI 2.5.43. Install missing dependencies with:
 
-## Coding Style & Naming Conventions
+```powershell
+arduino-cli core update-index
+arduino-cli core install esp32:esp32@3.3.11
+arduino-cli lib install "ADS1X15"
+arduino-cli lib install "TFT_eSPI"
+```
 
-Write concise Markdown with sentence-case headings and fenced blocks for formulas or commands. Use two-space indentation in Arduino C++, descriptive `camelCase` functions and variables, and `kConstantName` constants. Use SI units consistently (`3.3 V`, `1 A`) and identify signals precisely (`SDA GPIO27`, address `0x48`). Keep hardware operations explicit and avoid unexplained pin literals.
+Use the `COM` port reported by `arduino-cli board list`; never copy the Mac `/dev/cu.*` port. If no port appears, check the USB cable and Windows CH340 driver. This is an Arduino CLI project—do not create PlatformIO metadata or a `src/` conversion.
 
-## Testing Guidelines
+## Build, Upload, and Monitor
 
-Compile every firmware change and inspect serial output when behavior changes. Display tests should remain simple direct TFT draws unless broader UI work is requested. ADS1115 bring-up must report discovered addresses, tolerate a missing ADC, and label measurements as ADC-pin—not battery—voltages. Hardware testing must remain supervised on a nonflammable surface. Use breadboards only for low-energy measurement tests with a current-limited bench supply; never pass battery discharge current through one.
+The adjacent `build_opt.h` must remain beside the sketch. It configures TFT_eSPI for this panel's `ILI9341_2_DRIVER`, inversion, HSPI, and CYD pins. The generic ILI9341 driver caused mirrored and stale regions.
 
-## Commit & Pull Request Guidelines
+```powershell
+arduino-cli compile --fqbn esp32:esp32:esp32 firmware/ads1115_bringup
+arduino-cli upload --port COM5 --fqbn esp32:esp32:esp32 --board-options UploadSpeed=115200 firmware/ads1115_bringup
+arduino-cli monitor --port COM5 --config baudrate=115200
+```
 
-Use short, imperative commit subjects such as `Add ADS1115 bring-up`. Change reviews should summarize the work, list compile and hardware validation performed, and call out altered wiring or safety assumptions. Include photos when physical connections change. Never weaken fuse, thermal protection, per-cell cutoff, default-load-off, or supervised-testing requirements without explicit engineering justification.
+Replace `COM5` with the detected port. Compile before uploading, and upload only when explicitly requested. At runtime verify `TFT size: 320 x 240`, ADS1115 discovery at `0x48`, and A0–A3 serial readings.
+
+## Code, Tests, and Safety
+
+Use two-space Arduino C++ indentation, `camelCase` names, and `kConstantName` constants. Keep display diagnostics to simple direct TFT operations unless broader UI work is requested. Compile every firmware change and inspect serial output after hardware-facing changes.
+
+Never connect a LiPo directly to the ADS1115 or ESP32. Preserve the planned fuse, thermal protection, per-cell cutoff, default-load-off behavior, and supervised testing on a nonflammable surface. Breadboards are only for low-energy, current-limited measurement tests; battery discharge current must never pass through one.
+
+Use short imperative commits. Before committing, review `git diff`, run the compile command, and record hardware validation or changed safety assumptions in the commit or pull-request description.
